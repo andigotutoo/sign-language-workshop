@@ -39,7 +39,7 @@
 </style></head><body>
 <header><div class="eyebrow">XR SEMINAR · COLLABORATIVE WORKSHEET</div><h1>수어 학습 매체 설계 실습</h1><p>토론하고, 1시간 이내의 학습 활동을 설계하고, 다른 팀과 결과를 공유하세요.</p></header>
 <div class="wrap">
-<div class="topbar"><div class="fieldinline"><span class="tag" id="connectionBadge">오프라인 미리보기</span><span class="mini" id="syncStatus">현재 브라우저에서만 임시 저장</span></div><div class="fieldinline"><label for="room" class="mini"><b>수업방 코드</b></label><input type="text" id="room" class="pill" style="width:145px" value="XR-SEMINAR" maxlength="35" aria-label="수업방 코드"><button class="btn" id="refresh">결과 새로고침</button></div></div>
+<div class="topbar"><div class="fieldinline"><span class="tag" id="connectionBadge">오프라인 미리보기</span><span class="mini" id="syncStatus">공유 서버 연결 확인 중</span></div><div class="fieldinline"><label for="room" class="mini"><b>수업방 코드</b></label><input type="text" id="room" class="pill" style="width:145px" value="XR-SEMINAR" maxlength="35" aria-label="수업방 코드"><button class="btn" id="refresh">결과 새로고침</button></div></div>
 <div class="global-team" id="activityTeamSelector" hidden><div><strong>작성 팀 선택</strong><div class="mini">ACTIVITY 작성에만 적용돼요. DISCUSSION 투표는 팀과 무관하게 개인별로 집계돼요.</div></div><div class="chips" id="teamPicker"><button class="team-btn active" data-team="1">1팀 · 시니어</button><button class="team-btn" data-team="2">2팀 · 초등교사</button><button class="team-btn" data-team="3">3팀 · 관광·서비스직</button></div>
 <div class="callout" id="teamAssignment" style="margin-top:13px">1팀 · 학습자 대상: 시니어 학습자</div></div>
 <div class="sheet-tabs" role="tablist" aria-label="워크시트 활동 선택"><button type="button" class="sheet-tab" id="tab-discussion" role="tab" aria-controls="page-discussion" aria-selected="true" tabindex="0" data-sheet-tab="discussion">DISCUSSION <span style="font-weight:500;font-size:12px">· 토론</span></button><button type="button" class="sheet-tab" id="tab-activity" role="tab" aria-controls="page-activity" aria-selected="false" tabindex="-1" data-sheet-tab="activity">ACTIVITY <span style="font-weight:500;font-size:12px">· 활동 설계</span></button><button type="button" class="sheet-tab" id="tab-results" role="tab" aria-controls="page-results" aria-selected="false" tabindex="-1" data-sheet-tab="results">GROUP RESULTS <span style="font-weight:500;font-size:12px">· 다른 팀 보기</span></button></div>
@@ -82,10 +82,10 @@
 <div id="page-results" class="sheet-page" role="tabpanel" aria-labelledby="tab-results" hidden><div class="results-panel">
 <section class="panel"><div class="sectiontop"><span class="number">SHARED WORK</span><span class="tag" id="publishedCount">0 / 3팀 공유</span></div><h2>다른 팀의 설계 보기</h2><p class="desc">수업방의 팀별 답변을 함께 보며 비교하고 발표할 수 있어요.</p>
 <div class="summary-grid" id="teamCards"></div><div id="preview" class="preview-content" aria-live="polite"></div><div class="actions" style="margin-top:12px"><button class="btn" id="copySummary">선택한 팀의 요약 복사</button><button class="btn" id="print">인쇄하기</button></div></section>
-<details class="panel setup" id="settings"><summary>⚙ 공유 연결 설정 (진행자용)</summary><div class="setup-grid"><p class="help" style="margin:0">이 HTML은 오프라인에서도 작성할 수 있어요. <b>서로 다른 컴퓨터에서 실시간으로 결과를 공유</b>하려면 Supabase 프로젝트를 한 번 연결해 주세요. 서버 연결 후 작성 결과는 약 5초마다, 투표 결과는 약 3초마다 새로 불러옵니다.</p>
+<details class="panel setup" id="settings"><summary>⚙ 공유 연결 설정 (진행자용)</summary><div class="setup-grid"><p class="help" style="margin:0">이 HTML은 오프라인에서도 작성할 수 있어요. <b>서로 다른 컴퓨터에서 실시간으로 결과를 공유</b>하기 위한 Supabase 연결이 기본 설정되어 있어요. 서버 연결 후 작성 결과는 약 5초마다, 투표 결과는 약 3초마다 새로 불러옵니다.</p>
 <label class="label" for="supaUrl">Supabase 프로젝트 URL</label><input type="url" id="supaUrl" placeholder="https://xxxxx.supabase.co">
 <label class="label" for="supaKey">Supabase Publishable key (또는 이전 anon 키)</label><input type="text" id="supaKey" placeholder="sb_publishable_... 또는 eyJ...">
-<div class="actions"><button class="btn main" id="connect">연결하고 결과 불러오기</button><button class="btn" id="disconnect">연결 해제</button></div><div class="status" id="setupStatus">공유 저장소가 연결되지 않았어요.</div>
+<div class="actions"><button class="btn main" id="connect">연결하고 결과 불러오기</button><button class="btn" id="disconnect">연결 해제</button></div><div class="status" id="setupStatus">기본 공유 서버 자동 연결을 확인하고 있어요.</div>
 <p class="help">Supabase SQL Editor에서 함께 제공한 <b>setup.sql</b> 내용을 실행해 설계안·투표 테이블을 만든 뒤, Project URL 및 <b>공개 키만</b> 여기에 입력하세요. <b>service_role / secret key는 절대 넣으면 안 돼요.</b> 이 수업용 설정은 같은 테이블의 데이터가 공개적으로 읽기·수정 가능하도록 허용합니다. 비공개 자료에는 사용하지 마세요.</p>
 </div></details>
 </div></div>
@@ -96,11 +96,11 @@ const TEAM={1:'시니어 학습자 (senior learners)',2:'초등교사 (primary s
 const diagnostics=[['immersion','몰입도 수준',['낮음','중간','높음']],['presence','실재감',['낮음','중간','높음']],['copresence','공동실재감',['낮음','중간','높음']],['embodiment','체화 수준',['낮음','중간','높음']],['gesture_match','제스처 일치성',['낮음','중간','높음']],['gesture_range','제스처 크기',['작음 (손가락/손목)','중간 (팔/상체)','큼 (전신)']],['gesture_presence','동작이 유발하는 실재감',['낮음','중간','높음']],['agency','행위주체성',['낮음','중간','높음']]];
 const fields=['discussion_video','discussion_ar','discussion_agency','team_name','goal','medium','phrase','intro','practice','feedback','affordance','limits','reflection'];
 const el=id=>document.getElementById(id);let team='1',viewTeam='1',records={},editing=false,connected=false,refreshing=false,latestLoad=0;
-const KEY='ksl-xr-workshop-v1';let config={url:'https://rqgalcxdyotqinhmroto.supabase.co',key:'sb_publishable_nasv7d605_FIG-eITnj01g_5FAylj87'};let room='XR-SEMINAR';
+const KEY='ksl-xr-workshop-v1';const DEFAULT_CONFIG={url:'https://rqgalcxdyotqinhmroto.supabase.co',key:'sb_publishable_nasv7d605_FIG-eITnj01g_5FAylj87'};let config={...DEFAULT_CONFIG};let room='XR-SEMINAR';
 const initial=()=>({});
 function getStore(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}}
 function persistStore(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}}
-let store=getStore();if(store.config)config=store.config;if(store.room)room=store.room; if(store.records)records=store.records;
+let store=getStore(); /* 배포판: 이전 브라우저의 연결 설정이 공통 프로젝트를 덮어쓰지 않도록 고정 */ if(store.records)records=store.records;
 function persist(){store={config,room,records,team};persistStore(store)}
 function getDraft(t){return records[t]?.draft||{}}
 function setDraft(t,data){records[t]??={};records[t].draft=data;persist()}
@@ -121,7 +121,7 @@ function setStatus(txt,type='gray'){el('syncStatus').textContent=txt;el('connect
 function request(path,options={}){let base=config.url.replace(/\/+$/,'');return fetch(base+'/rest/v1/'+path,{...options,headers:{'apikey':config.key,...(config.key.startsWith('sb_publishable_')?{}:{'Authorization':'Bearer '+config.key}),'Content-Type':'application/json',...(options.headers||{})}}).then(async r=>{if(!r.ok){let str=await r.text();throw Error(r.status+' '+str.slice(0,180))}return r.status===204?null:r.json()})}
 function pathRows(){return 'ksl_workshop_responses?room_code=eq.'+encodeURIComponent(room)+'&select=team_id,payload,updated_at'}
 async function fetchRemote(){if(!connected||refreshing)return;refreshing=true;try{let arr=await request(pathRows());for(const item of arr){let t=String(item.team_id);if(!['1','2','3'].includes(t))continue;records[t]??={};records[t].published=item.payload;records[t].updated=item.updated_at;}for(const t of ['1','2','3']){if(!arr.some(x=>String(x.team_id)===t)){if(records[t]){delete records[t].published;delete records[t].updated}}}latestLoad=Date.now();setStatus('온라인 동기화됨 · '+new Date().toLocaleTimeString('ko-KR'));persist();renderRight()}catch(err){setStatus('동기화 실패: '+err.message);el('setupStatus').textContent='오류: '+err.message}finally{refreshing=false}}
-async function connect(){if(!/^https:\/\/[a-z0-9.-]+\.supabase\.co\/?$/i.test(config.url)||config.key.length<15){el('setupStatus').textContent='URL 또는 공개 키 형식이 올바르지 않아요.';return}connected=false;el('setupStatus').textContent='연결 확인 중…';try{await request(pathRows());connected=true;await fetchRemote();el('setupStatus').textContent='연결 완료. 같은 수업방 코드로 설계안과 개인 투표 결과를 함께 확인할 수 있어요.';persist()}catch(e){connected=false;setStatus('온라인 연결 실패 · 로컬 모드');el('setupStatus').textContent='연결 실패: '+e.message}}
+async function connect(){if(!/^https:\/\/[a-z0-9.-]+\.supabase\.co\/?$/i.test(config.url)||config.key.length<15){el('setupStatus').textContent='URL 또는 공개 키 형식이 올바르지 않아요.';return}connected=false;el('setupStatus').textContent='연결 확인 중…';try{await Promise.all([request(pathRows()), request('ksl_workshop_votes?room_code=eq.'+encodeURIComponent(room)+'&select=participant_id,choice')]);connected=true;await fetchRemote();el('setupStatus').textContent='연결 완료. 같은 수업방 코드로 설계안과 개인 투표 결과를 함께 확인할 수 있어요.';persist()}catch(e){connected=false;setStatus('온라인 연결 실패 · 로컬 모드');el('setupStatus').textContent='연결 실패: '+e.message+' · Supabase SQL Editor에서 setup.sql 실행 여부를 확인하세요.'}}
 function publishLocal(){records[team]??={};records[team].published=currentData();records[team].updated=new Date().toISOString();records[team].draft=currentData();persist();renderRight()}
 async function save(){el('save').disabled=true;el('saveStatus').textContent=connected?'온라인 저장 중…':'현재 브라우저에만 결과 게시 중…';try{let data=currentData();setDraft(team,data);if(connected){await request('ksl_workshop_responses?on_conflict=room_code,team_id',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=representation'},body:JSON.stringify({room_code:room,team_id:Number(team),payload:data})});await fetchRemote();el('saveStatus').textContent='온라인에 공유 완료! 다른 팀에서도 볼 수 있어요.'}else{publishLocal();el('saveStatus').textContent='이 브라우저에만 게시했어요. 다른 기기와 공유하려면 온라인 저장소를 연결해 주세요.'}}catch(e){el('saveStatus').textContent='저장 실패: '+e.message}finally{el('save').disabled=false}}
 function download(){let payload={team,room,exported_at:new Date().toISOString(),content:currentData()};let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`수어_활동_${team}팀_${room}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
@@ -175,7 +175,7 @@ let pollSerial=Promise.resolve();
 function pollVote(choice){
  if(!['video','vr'].includes(choice))return;
  pollVotes[room]??={};pollVotes[room][pollClientId]=choice;pollPersist();pollDraw();
- if(!connected){pollSetStatus('선택 반영됨 · 이 기기에서만 집계 중 (공유 연결 시 다른 팀과 함께 볼 수 있어요)');return}
+ if(!connected){pollSetStatus('이 기기에서만 임시 표시됨 · 온라인 서버에 연결되지 않아 다른 사람에게 공유되지 않았어요.');return}
  const voteRoom=room;
  pollPending=true;pollSetStatus('선택 반영됨 · 온라인 투표 저장 중…');
  pollSerial=pollSerial.catch(()=>{}).then(async()=>{
@@ -201,8 +201,8 @@ renderDiagnostics();for(const elmt of document.querySelectorAll('[data-field]'))
 el('room').value=room;el('room').onchange=()=>{room=(el('room').value.trim().replace(/[^\w가-힣-]/g,'-').slice(0,35)||'XR-SEMINAR');el('room').value=room;persist();if(connected)fetchRemote()};
 el('supaUrl').value=config.url;el('supaKey').value=config.key;el('connect').onclick=()=>{config={url:el('supaUrl').value.trim(),key:el('supaKey').value.trim()};persist();connect()};el('disconnect').onclick=()=>{connected=false;config={url:'',key:''};el('supaUrl').value='';el('supaKey').value='';persist();setStatus('연결 해제됨 · 임시 저장만 가능');el('setupStatus').textContent='연결 해제됨'};
 el('refresh').onclick=()=>connected?Promise.all([fetchRemote(),pollFetch()]):(renderRight(),pollDraw());el('save').onclick=save;el('export').onclick=download;el('copySummary').onclick=async()=>{let s=summaryText(viewTeam);try{await navigator.clipboard.writeText(s);el('copySummary').textContent='복사 완료';setTimeout(()=>el('copySummary').textContent='선택한 팀의 요약 복사',1600)}catch{alert('복사할 내용을 선택할 수 없어요. HTTPS 환경에서 다시 시도하세요.')}};el('print').onclick=()=>window.print();
-team=(store.team&&TEAM[store.team])?store.team:'1';document.querySelectorAll('[data-team]').forEach(b=>b.classList.toggle('active',b.dataset.team===team));el('teamAssignment').textContent=team+'팀 · 학습자 대상: '+TEAM[team];fillForm(getDraft(team));renderRight();setStatus('현재 브라우저에서만 임시 저장');
-if(config.url&&config.key){connected=true;fetchRemote()};setInterval(()=>{if(connected&&document.visibilityState==='visible')fetchRemote()},5000);
+team=(store.team&&TEAM[store.team])?store.team:'1';document.querySelectorAll('[data-team]').forEach(b=>b.classList.toggle('active',b.dataset.team===team));el('teamAssignment').textContent=team+'팀 · 학습자 대상: '+TEAM[team];fillForm(getDraft(team));renderRight();setStatus('공유 서버 연결 확인 중');
+setStatus('공유 서버 연결 확인 중…'); pollSetStatus('온라인 투표 서버 연결 확인 중…'); connect(); setInterval(()=>{if(connected&&document.visibilityState==='visible')fetchRemote()},5000);
 
 const originalRoomChange=el('room').onchange;
 el('room').onchange=()=>{originalRoomChange();pollLastRoom=room;pollDraw();if(connected)pollFetch();else pollSetStatus('로컬 투표 결과 · 수업방 코드 기준으로 구분됩니다.')};
