@@ -96,7 +96,7 @@ const TEAM={1:'시니어 학습자 (senior learners)',2:'초등교사 (primary s
 const diagnostics=[['immersion','몰입도 수준',['낮음','중간','높음']],['presence','실재감',['낮음','중간','높음']],['copresence','공동실재감',['낮음','중간','높음']],['embodiment','체화 수준',['낮음','중간','높음']],['gesture_match','제스처 일치성',['낮음','중간','높음']],['gesture_range','제스처 크기',['작음 (손가락/손목)','중간 (팔/상체)','큼 (전신)']],['gesture_presence','동작이 유발하는 실재감',['낮음','중간','높음']],['agency','행위주체성',['낮음','중간','높음']]];
 const fields=['discussion_video','discussion_ar','discussion_agency','team_name','goal','medium','phrase','intro','practice','feedback','affordance','limits','reflection'];
 const el=id=>document.getElementById(id);let team='1',viewTeam='1',records={},editing=false,connected=false,refreshing=false,latestLoad=0;
-const KEY='ksl-xr-workshop-v1';let config={url:'',key:''};let room='XR-SEMINAR';
+const KEY='ksl-xr-workshop-v1';let config={url:'https://rqgalcxdyotqinhmroto.supabase.co',key:'sb_publishable_nasv7d605_FIG-eITnj01g_5FAylj87'};let room='XR-SEMINAR';
 const initial=()=>({});
 function getStore(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}}
 function persistStore(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}}
