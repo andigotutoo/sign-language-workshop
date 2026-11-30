@@ -59,7 +59,7 @@
 </div></div></div>
 <div id="page-results" class="sheet-page" role="tabpanel" aria-labelledby="tab-results" hidden><div class="results-panel">
 <section class="panel"><div class="sectiontop"><span class="number">SHARED WORK</span><span class="tag" id="publishedCount">0 / 3팀 공유</span></div><h2>다른 팀의 설계 보기</h2><p class="desc">수업방의 팀별 답변을 함께 보며 비교하고 발표할 수 있어요.</p>
-<div class="summary-grid" id="teamCards"></div><div id="preview" class="preview-content" aria-live="polite"></div><div class="actions" style="margin-top:12px"><button class="btn" id="copySummary">선택한 팀의 요약 복사</button><button class="btn" id="print">인쇄하기</button></div></section>
+<div class="summary-grid" id="teamCards"></div><div id="preview" class="preview-content" aria-live="polite"></div><div class="actions" style="margin-top:12px"><button class="btn" id="copySummary">선택한 팀의 요약 복사</button><button class="btn" id="print">인쇄하기</button></div><details class="reset-area" style="margin-top:20px;border-top:1px solid #e5e9ec;padding-top:14px"><summary style="cursor:pointer;font-weight:700">⚙ 진행자용 · 공유 결과 관리</summary><p class="help">현재 수업방에 게시된 <b>1·2·3팀의 공유 결과만</b> 초기화합니다. 각 기기에 임시 저장된 작성 초안과 내려받은 파일은 삭제되지 않습니다. 투표 데이터도 삭제하지 않습니다.</p><div class="actions"><button type="button" class="btn" id="clearPublished" style="border-color:#c34a48;color:#a82727">내보낸 결과 초기화하기</button><span class="status" id="clearStatus" role="status" aria-live="polite"></span></div></details></section>
 <details class="panel setup" id="settings"><summary>⚙ 공유 연결 설정 (진행자용)</summary><div class="setup-grid"><p class="help" style="margin:0">이 HTML은 오프라인에서도 작성할 수 있어요. <b>서로 다른 컴퓨터에서 실시간으로 결과를 공유</b>하기 위한 Supabase 연결이 기본 설정되어 있어요. 서버 연결 후 작성 결과는 약 5초마다 새로 불러옵니다.</p>
 <label class="label" for="supaUrl">Supabase 프로젝트 URL</label><input type="url" id="supaUrl" placeholder="https://xxxxx.supabase.co">
 <label class="label" for="supaKey">Supabase Publishable key (또는 이전 anon 키)</label><input type="text" id="supaKey" placeholder="sb_publishable_... 또는 eyJ...">
@@ -134,12 +134,36 @@ async function connect(){
 }
 function publishLocal(){records[team]??={};records[team].published=currentData();records[team].updated=new Date().toISOString();records[team].draft=currentData();persist();renderRight()}
 async function save(){el('save').disabled=true;el('saveStatus').textContent=connected?'온라인 저장 중…':'현재 브라우저에만 결과 게시 중…';try{let data=currentData();setDraft(team,data);if(connected){await request('ksl_workshop_responses?on_conflict=room_code,team_id',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=representation'},body:JSON.stringify({room_code:room,team_id:Number(team),payload:data})});await fetchRemote();el('saveStatus').textContent='온라인에 공유 완료! 다른 팀에서도 볼 수 있어요.'}else{publishLocal();el('saveStatus').textContent='서버 미연결: 이 브라우저에만 임시 저장됐어요. 상단 재연결 버튼을 눌러야 다른 기기에 공유됩니다.'}}catch(e){el('saveStatus').textContent='저장 실패: '+e.message}finally{el('save').disabled=false}}
+async function clearPublishedResults(){
+ const btn=el('clearPublished'),status=el('clearStatus');
+ if(!connected){status.textContent='서버 미연결: 온라인 공유 결과는 초기화할 수 없어요. 상단에서 재연결해 주세요.';return}
+ const targetRoom=room;
+ const typed=window.prompt('현재 수업방 ('+targetRoom+')의 1·2·3팀 공유 결과를 모두 초기화합니다.\n확인하려면 수업방 코드를 정확히 입력하세요.\n각 기기의 작성 초안은 유지됩니다.');
+ if(typed===null)return;
+ if(typed.trim()!==targetRoom){status.textContent='수업방 코드가 일치하지 않아 초기화하지 않았어요.';return}
+ if(!window.confirm('정말 '+targetRoom+' 수업방에서 공유된 팀별 결과를 모두 초기화할까요?\n다른 기기의 GROUP RESULTS 화면에서도 사라집니다.'))return;
+ btn.disabled=true;status.textContent='공유 결과 초기화 중…';
+ try{
+  // 현재 테이블의 RLS UPDATE 권한만 사용하므로 DELETE 정책을 추가할 필요가 없음.
+  // payload={}는 다른 기기의 asView()에서도 미게시 상태로 인식됨.
+  await request('ksl_workshop_responses?room_code=eq.'+encodeURIComponent(targetRoom),{
+   method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({payload:{}})
+  });
+  for(const t of ['1','2','3'])if(records[t]){delete records[t].published;delete records[t].updated}
+  persist();renderRight();
+  // 비동기 조회가 진행 중이었다면 완료 이후에도 서버 최신 상태를 다시 조회하게 함.
+  if(refreshing){for(let tries=0;tries<30&&refreshing;tries++)await new Promise(r=>setTimeout(r,100))}
+  await fetchRemote();
+  status.textContent='초기화 완료 · 모든 팀의 게시 결과가 비워졌어요. 작성 초안은 그대로 남아 있어요.';
+ }catch(e){status.textContent='초기화 실패: '+e.message+' · 공유 결과는 삭제되지 않았을 수 있어요.'}
+ finally{btn.disabled=false}
+}
 function download(){let payload={team,room,exported_at:new Date().toISOString(),content:currentData()};let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`수어_활동_${team}팀_${room}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 
 renderDiagnostics();for(const elmt of document.querySelectorAll('[data-field]'))elmt.addEventListener('input',onInput);el('teamPicker').onclick=e=>{let b=e.target.closest('[data-team]');if(b)changeTeam(b.dataset.team)};
 el('room').value=room;el('room').onchange=()=>{room=(el('room').value.trim().replace(/[^\w가-힣-]/g,'-').slice(0,35)||'XR-SEMINAR');el('room').value=room;persist();if(connected){for(const t of ['1','2','3']){if(records[t]){delete records[t].published;delete records[t].updated}}renderRight();fetchRemote()}};
 el('supaUrl').value=config.url;el('supaKey').value=config.key;el('connect').onclick=()=>{config={url:el('supaUrl').value.trim(),key:el('supaKey').value.trim()};persist();connect()};el('disconnect').onclick=()=>{connected=false;config={url:'',key:''};el('supaUrl').value='';el('supaKey').value='';persist();setStatus('연결 해제됨 · 임시 저장만 가능');el('setupStatus').textContent='연결 해제됨'};
-el('refresh').onclick=()=>connected?fetchRemote():connect();el('save').onclick=save;el('export').onclick=download;el('copySummary').onclick=async()=>{let s=summaryText(viewTeam);try{await navigator.clipboard.writeText(s);el('copySummary').textContent='복사 완료';setTimeout(()=>el('copySummary').textContent='선택한 팀의 요약 복사',1600)}catch{alert('복사할 내용을 선택할 수 없어요. HTTPS 환경에서 다시 시도하세요.')}};el('print').onclick=()=>window.print();
+el('clearPublished').onclick=clearPublishedResults;el('refresh').onclick=()=>connected?fetchRemote():connect();el('save').onclick=save;el('export').onclick=download;el('copySummary').onclick=async()=>{let s=summaryText(viewTeam);try{await navigator.clipboard.writeText(s);el('copySummary').textContent='복사 완료';setTimeout(()=>el('copySummary').textContent='선택한 팀의 요약 복사',1600)}catch{alert('복사할 내용을 선택할 수 없어요. HTTPS 환경에서 다시 시도하세요.')}};el('print').onclick=()=>window.print();
 team=(store.team&&TEAM[store.team])?store.team:'1';document.querySelectorAll('[data-team]').forEach(b=>b.classList.toggle('active',b.dataset.team===team));el('teamAssignment').textContent=team+'팀 · 학습자 대상: '+TEAM[team];fillForm(getDraft(team));renderRight();setStatus('공유 서버 연결 확인 중');
 setStatus('공유 서버 연결 확인 중…'); connect(); setInterval(()=>{if(connected&&document.visibilityState==='visible')fetchRemote();else if(!connected&&config.url&&config.key&&document.visibilityState==='visible')connect()},10000);
 
